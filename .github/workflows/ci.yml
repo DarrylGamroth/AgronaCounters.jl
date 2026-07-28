@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "*"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+permissions:
+  contents: read
+
+env:
+  JULIA_NUM_THREADS: "4"
+
+jobs:
+  quality:
+    name: Traceability and repository quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate requirements and release gate
+        run: python3 scripts/check_traceability.py
+      - name: Reject whitespace errors
+        run: >-
+          if git grep -nI -E '[[:blank:]]+$'; then
+            exit 1;
+          fi
+
+  test:
+    name: Julia ${{ matrix.julia-version }} - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      actions: write
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
+          - macos-15
+          - windows-latest
+        julia-version:
+          - "1.10"
+          - "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.julia-version }}
+      - uses: julia-actions/cache@v3
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+        with:
+          coverage: false
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: write
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1"
+      - uses: julia-actions/cache@v3
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+        with:
+          coverage: true
+      - uses: julia-actions/julia-processcoverage@v1
+        with:
+          directories: src
+      - uses: codecov/codecov-action@v7
+        with:
+          files: lcov.info
+          flags: unittests
+          name: AgronaCounters.jl
+          use_oidc: true
+          fail_ci_if_error: true
+
+  java-counter-interop:
+    name: Pinned Agrona Java interoperability
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: aeron-io/agrona
+          ref: d4a47c67258f85b39910c4999da346ead655b736
+          path: upstream-agrona
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.10"
+      - uses: julia-actions/cache@v3
+      - name: Run bidirectional counter-region acceptance
+        run: >-
+          python3 scripts/run_java_interop.py
+          --agrona-root upstream-agrona
+          --julia julia
+
+  benchmark-smoke:
+    name: Benchmark smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.10"
+      - uses: julia-actions/cache@v3
+      - name: Instantiate benchmark environment
+        run: julia --startup-file=no --project=benchmark benchmark/setup.jl
+      - name: Run benchmark smoke test
+        run: >-
+          julia --startup-file=no --project=benchmark
+          benchmark/runbenchmarks.jl --smoke

@@ -1,0 +1,18 @@
+name = "AgronaCounters"
+uuid = "ec67c574-ed8c-4e45-bdab-86d4779d2d90"
+version = "0.1.0"
+authors = ["Darryl Gamroth <dgamroth@rubus.ca>"]
+
+[compat]
+Aqua = "0.8"
+Mmap = "1.10"
+Test = "1.10"
+julia = "1.10"
+
+[extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Mmap = "a63ad114-7e13-5084-954f-fe012c677804"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Aqua", "Mmap", "Test"]

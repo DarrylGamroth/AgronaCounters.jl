@@ -1,0 +1,469 @@
+schema_version = 1
+specification_baseline = "docs/plans/compatibility.md; Agrona d4a47c67258f85b39910c4999da346ead655b736"
+specification_files = ["docs/plans/compatibility.md"]
+
+[[requirements]]
+id = "CTR-ABI-001"
+source = "docs/plans/compatibility.md#ctr-abi-001--record-sizes"
+parent_or_rationale = "Agrona shared-memory ABI"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["native-endian"]
+closure_obligations = ["values-record-size", "metadata-record-size"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["values-record-size", "metadata-record-size"]
+verified_surfaces = ["native-endian"]
+remaining_gaps = ["release-candidate revision and CI evidence pending"]
+
+[[requirements]]
+id = "CTR-ABI-002"
+source = "docs/plans/compatibility.md#ctr-abi-002--values-fields"
+parent_or_rationale = "Agrona values-record ABI"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["native-endian"]
+closure_obligations = ["value", "registration-id", "owner-id", "reference-id", "native-endian"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl", "src/reader.jl", "src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["value", "registration-id", "owner-id", "reference-id", "native-endian"]
+verified_surfaces = ["native-endian"]
+remaining_gaps = ["release-candidate Java interoperability evidence pending"]
+
+[[requirements]]
+id = "CTR-ABI-003"
+source = "docs/plans/compatibility.md#ctr-abi-003--metadata-fields"
+parent_or_rationale = "Agrona metadata-record ABI"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["native-endian"]
+closure_obligations = ["state", "type-id", "reuse-deadline", "key", "label-length", "label"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl", "src/reader.jl", "src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "test/test_manager.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["state", "type-id", "reuse-deadline", "key", "label-length", "label"]
+verified_surfaces = ["native-endian"]
+remaining_gaps = ["release-candidate Java interoperability evidence pending"]
+
+[[requirements]]
+id = "CTR-ABI-004"
+source = "docs/plans/compatibility.md#ctr-abi-004--addressing"
+parent_or_rationale = "Agrona zero-based IDs and byte offsets"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["zero-based-counter-id", "zero-based-byte-offset", "one-based-collection"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl", "src/reader.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["zero-based-counter-id", "zero-based-byte-offset", "one-based-collection"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-ABI-005"
+source = "docs/plans/compatibility.md#ctr-abi-005--record-states"
+parent_or_rationale = "Agrona metadata lifecycle ABI"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["native-endian"]
+closure_obligations = ["unused", "allocated", "reclaimed"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "test/test_manager.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["unused", "allocated", "reclaimed"]
+verified_surfaces = ["native-endian"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-VALID-001"
+source = "docs/plans/compatibility.md#ctr-valid-001--region-validation"
+parent_or_rationale = "Safe atomic access to caller-owned and mapped regions"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-1.10", "julia-current", "linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["element-type", "contiguous", "unit-stride", "alignment", "complete-values-records", "complete-metadata-records", "metadata-ratio"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl", "src/reader.jl", "src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "test/test_public_api.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["element-type", "contiguous", "unit-stride", "alignment", "complete-values-records", "complete-metadata-records", "metadata-ratio"]
+verified_surfaces = ["julia-1.10", "julia-current", "linux-x86_64"]
+remaining_gaps = ["native release matrix evidence pending"]
+
+[[requirements]]
+id = "CTR-VALID-002"
+source = "docs/plans/compatibility.md#ctr-valid-002--counter-id-validation"
+parent_or_rationale = "Prevent out-of-range pointer access"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["reader", "manager", "counter", "position", "status", "negative", "out-of-capacity"]
+implementation_state = "implemented"
+implementation_links = ["src/reader.jl", "src/manager.jl", "src/handles.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "test/test_public_api.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["reader", "manager", "counter", "position", "status", "negative", "out-of-capacity"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-VALID-003"
+source = "docs/plans/compatibility.md#ctr-valid-003--published-label-validation"
+parent_or_rationale = "Prevent malformed metadata from forming invalid views"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["negative-length", "oversized-length", "direct-read", "enumeration", "append"]
+implementation_state = "implemented"
+implementation_links = ["src/reader.jl", "src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "test/test_release_hardening.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["negative-length", "oversized-length", "direct-read", "enumeration", "append"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-MAP-001"
+source = "docs/plans/compatibility.md#ctr-map-001--backing-storage-lifetime"
+parent_or_rationale = "Safe use of GC-managed and mapped backing storage"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["reader-root", "manager-root", "counter-root", "position-root", "status-root", "shared-mapping", "no-resize"]
+implementation_state = "implemented"
+implementation_links = ["src/reader.jl", "src/manager.jl", "src/handles.jl", "README.md"]
+evidence_state = "partial"
+evidence_links = ["test/test_mmap.jl", "test/test_public_api.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["reader-root", "manager-root", "counter-root", "position-root", "status-root", "shared-mapping", "no-resize"]
+verified_surfaces = ["linux-x86_64"]
+remaining_gaps = ["native macOS, Windows, and AArch64 mapping evidence pending"]
+
+[[requirements]]
+id = "CTR-PUB-001"
+source = "docs/plans/compatibility.md#ctr-pub-001--allocation-publication"
+parent_or_rationale = "Agrona metadata release publication"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["type-before-state", "key-before-state", "deadline-before-state", "label-before-state", "state-release", "publication-stress"]
+implementation_state = "implemented"
+implementation_links = ["src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "test/test_release_hardening.jl", "docs/plans/atomic_ordering.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["type-before-state", "key-before-state", "deadline-before-state", "label-before-state", "state-release", "publication-stress"]
+verified_surfaces = ["linux-x86_64"]
+remaining_gaps = ["native AArch64 evidence pending"]
+
+[[requirements]]
+id = "CTR-PUB-002"
+source = "docs/plans/compatibility.md#ctr-pub-002--label-publication"
+parent_or_rationale = "Agrona label release publication"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["replacement-copy-before-length", "append-copy-before-length", "length-release", "publication-stress"]
+implementation_state = "implemented"
+implementation_links = ["src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "test/test_release_hardening.jl", "docs/plans/atomic_ordering.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["replacement-copy-before-length", "append-copy-before-length", "length-release", "publication-stress"]
+verified_surfaces = ["linux-x86_64"]
+remaining_gaps = ["native AArch64 evidence pending"]
+
+[[requirements]]
+id = "CTR-PUB-003"
+source = "docs/plans/compatibility.md#ctr-pub-003--dense-enumeration"
+parent_or_rationale = "Agrona dense high-water-mark traversal"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["state-acquire", "allocated", "skip-reclaimed", "first-unused", "increasing-id", "values-capacity-bound", "search"]
+implementation_state = "implemented"
+implementation_links = ["src/reader.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "test/test_manager.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["state-acquire", "allocated", "skip-reclaimed", "first-unused", "increasing-id", "values-capacity-bound", "search"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-READ-001"
+source = "docs/plans/compatibility.md#ctr-read-001--value-and-identity-reads"
+parent_or_rationale = "Agrona reader memory-order semantics"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["value-volatile", "registration-volatile", "owner-plain", "reference-plain"]
+implementation_state = "implemented"
+implementation_links = ["src/reader.jl", "src/layout.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_layout_reader.jl", "docs/plans/atomic_ordering.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["value-volatile", "registration-volatile", "owner-plain", "reference-plain"]
+verified_surfaces = ["linux-x86_64"]
+remaining_gaps = ["native platform matrix evidence pending"]
+
+[[requirements]]
+id = "CTR-LABEL-001"
+source = "docs/plans/compatibility.md#ctr-label-001--label-encoding"
+parent_or_rationale = "Agrona charset and truncation behavior"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["utf8", "ascii", "truncate", "malformed-replacement", "split-scalar"]
+implementation_state = "implemented"
+implementation_links = ["src/reader.jl", "src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "test/test_release_hardening.jl", "test/interop/AgronaInterop.java", "test/interop/julia_interop.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["utf8", "ascii", "truncate", "malformed-replacement", "split-scalar"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-LIFE-001"
+source = "docs/plans/compatibility.md#ctr-life-001--valid-reclamation"
+parent_or_rationale = "Agrona manager lifecycle"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["negative-id", "out-of-capacity-id", "unused-id", "double-free"]
+implementation_state = "implemented"
+implementation_links = ["src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["negative-id", "out-of-capacity-id", "unused-id", "double-free"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-LIFE-002"
+source = "docs/plans/compatibility.md#ctr-life-002--reclaimed-record-state"
+parent_or_rationale = "Agrona reclamation ABI"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["native-endian"]
+closure_obligations = ["reclaimed-release", "clear-full-key", "deadline-wrap", "free-list"]
+implementation_state = "implemented"
+implementation_links = ["src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["reclaimed-release", "clear-full-key", "deadline-wrap", "free-list"]
+verified_surfaces = ["native-endian"]
+remaining_gaps = ["release-candidate interoperability evidence pending"]
+
+[[requirements]]
+id = "CTR-LIFE-003"
+source = "docs/plans/compatibility.md#ctr-life-003--reuse"
+parent_or_rationale = "Agrona cooldown and ABA identity behavior"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["native-endian"]
+closure_obligations = ["before-deadline", "at-deadline", "value-reset", "registration-reset", "owner-reset", "reference-reset"]
+implementation_state = "implemented"
+implementation_links = ["src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_manager.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["before-deadline", "at-deadline", "value-reset", "registration-reset", "owner-reset", "reference-reset"]
+verified_surfaces = ["native-endian"]
+remaining_gaps = ["release-candidate Java interoperability evidence pending"]
+
+[[requirements]]
+id = "CTR-OWN-001"
+source = "docs/plans/compatibility.md#ctr-own-001--single-manager-ownership"
+parent_or_rationale = "Agrona single allocator ownership rule"
+owner = "integrator"
+applicability = "mandatory"
+claimed_surfaces = ["documentation"]
+closure_obligations = ["one-manager", "one-process-owner", "documented"]
+implementation_state = "implemented"
+implementation_links = ["README.md", "src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["README.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["one-manager", "one-process-owner", "documented"]
+verified_surfaces = ["documentation"]
+remaining_gaps = ["release documentation review pending"]
+
+[[requirements]]
+id = "CTR-OWN-002"
+source = "docs/plans/compatibility.md#ctr-own-002--concurrent-manager"
+parent_or_rationale = "Agrona ConcurrentCountersManager behavior"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-1.10", "julia-current"]
+closure_obligations = ["availability", "allocation", "reclamation", "identity", "key", "label", "no-value-lock"]
+implementation_state = "implemented"
+implementation_links = ["src/manager.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_concurrency_allocations.jl", "test/test_public_api.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["availability", "allocation", "reclamation", "identity", "key", "label", "no-value-lock"]
+verified_surfaces = ["julia-1.10", "julia-current"]
+remaining_gaps = ["release-candidate native matrix evidence pending"]
+
+[[requirements]]
+id = "CTR-OPS-001"
+source = "docs/plans/compatibility.md#ctr-ops-001--multi-writer-operations"
+parent_or_rationale = "Agrona AtomicCounter volatile and atomic behavior"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["load", "store", "add", "exchange", "compare-exchange", "wrapping", "multi-writer"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl", "src/handles.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_handles.jl", "test/test_concurrency_allocations.jl", "docs/plans/atomic_ordering.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["load", "store", "add", "exchange", "compare-exchange", "wrapping", "multi-writer"]
+verified_surfaces = ["linux-x86_64"]
+remaining_gaps = ["native AArch64 evidence pending"]
+
+[[requirements]]
+id = "CTR-OPS-002"
+source = "docs/plans/compatibility.md#ctr-ops-002--single-writer-operations"
+parent_or_rationale = "Agrona ordered, opaque, plain, and weak behavior"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["release", "ordered-alias", "opaque", "plain", "weak", "propose-max", "single-writer"]
+implementation_state = "implemented"
+implementation_links = ["src/handles.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_handles.jl", "docs/plans/atomic_ordering.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["release", "ordered-alias", "opaque", "plain", "weak", "propose-max", "single-writer"]
+verified_surfaces = ["linux-x86_64"]
+remaining_gaps = ["native AArch64 ordering evidence pending"]
+
+[[requirements]]
+id = "CTR-OPS-003"
+source = "docs/plans/compatibility.md#ctr-ops-003--position-and-status-families"
+parent_or_rationale = "Agrona position and status contracts"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["atomic-long-position", "buffer-position", "status-indicator", "plain", "volatile", "acquire-release", "ordered", "opaque", "close"]
+implementation_state = "implemented"
+implementation_links = ["src/handles.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_handles.jl", "test/test_release_hardening.jl", "docs/plans/atomic_ordering.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["atomic-long-position", "buffer-position", "status-indicator", "plain", "volatile", "acquire-release", "ordered", "opaque", "close"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-API-001"
+source = "docs/plans/compatibility.md#ctr-api-001--complete-status-family"
+parent_or_rationale = "Complete Agrona status-package public surface"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-api"]
+closure_obligations = ["reader", "manager", "concurrent-manager", "atomic-counter", "position-interfaces", "position-types", "status-interfaces", "status-type", "docstrings"]
+implementation_state = "implemented"
+implementation_links = ["src/AgronaCounters.jl", "src/reader.jl", "src/manager.jl", "src/handles.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_public_api.jl", "docs/plans/upstream_test_parity.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["reader", "manager", "concurrent-manager", "atomic-counter", "position-interfaces", "position-types", "status-interfaces", "status-type", "docstrings"]
+verified_surfaces = ["julia-api"]
+remaining_gaps = ["release-candidate revision pending"]
+
+[[requirements]]
+id = "CTR-PERF-001"
+source = "docs/plans/compatibility.md#ctr-perf-001--steady-state-allocation"
+parent_or_rationale = "Low-latency diagnostic hot-path contract"
+owner = "AgronaCounters"
+applicability = "mandatory"
+claimed_surfaces = ["julia-1.10", "julia-current"]
+closure_obligations = ["counter", "reader-value", "reader-identities", "position", "status", "warmup"]
+implementation_state = "implemented"
+implementation_links = ["src/layout.jl", "src/reader.jl", "src/handles.jl"]
+evidence_state = "partial"
+evidence_links = ["test/test_concurrency_allocations.jl", "benchmark/runbenchmarks.jl", "docs/plans/counter_evidence.md"]
+verified_obligations = ["counter", "reader-value", "reader-identities", "position", "status", "warmup"]
+verified_surfaces = ["julia-1.10", "julia-current"]
+remaining_gaps = ["release-candidate benchmark smoke pending"]
+
+[[requirements]]
+id = "CTR-INTEROP-001"
+source = "docs/plans/compatibility.md#ctr-interop-001--bidirectional-java-interoperability"
+parent_or_rationale = "Compatibility claim against the behavioral authority"
+owner = "release-ci"
+applicability = "mandatory"
+claimed_surfaces = ["linux-x86_64", "pinned-agrona-java"]
+closure_obligations = ["java-reads-julia", "java-mutates-julia", "julia-reads-java", "layout", "labels", "keys", "values", "identities", "lifecycle", "pinned-revision"]
+implementation_state = "implemented"
+implementation_links = ["test/interop/AgronaInterop.java", "test/interop/README.md"]
+evidence_state = "partial"
+evidence_links = ["test/interop/README.md", "docs/plans/counter_evidence.md"]
+verified_obligations = ["java-reads-julia", "java-mutates-julia", "julia-reads-java", "layout", "labels", "keys", "values", "identities", "lifecycle", "pinned-revision"]
+verified_surfaces = ["linux-x86_64", "pinned-agrona-java"]
+remaining_gaps = ["release-candidate CI result and revision pending"]
+
+[[requirements]]
+id = "CTR-PORT-001"
+source = "docs/plans/compatibility.md#ctr-port-001--runtime-and-platform-matrix"
+parent_or_rationale = "Maintained package support surfaces"
+owner = "release-ci"
+applicability = "mandatory"
+claimed_surfaces = ["julia-1.10", "julia-current", "linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+closure_obligations = ["minimum-julia", "current-julia", "linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64"]
+implementation_state = "implemented"
+implementation_links = [".github/workflows/ci.yml", "Project.toml"]
+evidence_state = "partial"
+evidence_links = [".github/workflows/ci.yml", "docs/plans/counter_evidence.md"]
+verified_obligations = ["minimum-julia", "current-julia", "linux-x86_64"]
+verified_surfaces = ["julia-1.10", "julia-current", "linux-x86_64"]
+remaining_gaps = ["native release-candidate matrix result pending"]
+
+[[requirements]]
+id = "CTR-QUALITY-001"
+source = "docs/plans/compatibility.md#ctr-quality-001--release-quality-gate"
+parent_or_rationale = "Release promotion requires maintained objective evidence"
+owner = "release-ci"
+applicability = "mandatory"
+claimed_surfaces = ["release-candidate"]
+closure_obligations = ["tests", "docstrings", "aqua", "traceability", "coverage", "benchmark-smoke", "java-interop", "exact-revision"]
+implementation_state = "implemented"
+implementation_links = [".github/workflows/ci.yml", "test/runtests.jl", "benchmark/runbenchmarks.jl"]
+evidence_state = "partial"
+evidence_links = ["docs/plans/counter_evidence.md"]
+verified_obligations = ["tests", "docstrings", "aqua", "benchmark-smoke"]
+verified_surfaces = ["local-worktree"]
+remaining_gaps = ["exact release-candidate CI, coverage, and interoperability evidence pending"]
+
+[[gates]]
+id = "COUNTERS-RELEASE"
+requirements = [
+    "CTR-ABI-001",
+    "CTR-ABI-002",
+    "CTR-ABI-003",
+    "CTR-ABI-004",
+    "CTR-ABI-005",
+    "CTR-VALID-001",
+    "CTR-VALID-002",
+    "CTR-VALID-003",
+    "CTR-MAP-001",
+    "CTR-PUB-001",
+    "CTR-PUB-002",
+    "CTR-PUB-003",
+    "CTR-READ-001",
+    "CTR-LABEL-001",
+    "CTR-LIFE-001",
+    "CTR-LIFE-002",
+    "CTR-LIFE-003",
+    "CTR-OWN-001",
+    "CTR-OWN-002",
+    "CTR-OPS-001",
+    "CTR-OPS-002",
+    "CTR-OPS-003",
+    "CTR-API-001",
+    "CTR-PERF-001",
+    "CTR-INTEROP-001",
+    "CTR-PORT-001",
+    "CTR-QUALITY-001",
+]
+state = "partial"
+acceptance_evidence = ["docs/plans/counter_evidence.md"]

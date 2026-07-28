@@ -1,0 +1,6 @@
+/Manifest.toml
+/coverage/
+*.cov
+*.mem
+__pycache__/
+*.pyc
